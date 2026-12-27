@@ -13,7 +13,7 @@ def train_epoch(dataloader,
                 args):
     
     """
-    Function to train the netwok on a single epoch
+    Function to train the network on a single epoch
     """
 
     loss_hgr = 0.0
@@ -69,7 +69,7 @@ def val_epoch(dataloader,
                 args):
     
     """
-    Function to test the netwok on a single epoch
+    Function to test the network on a single epoch
     """
 
     loss_hgr = 0.0
