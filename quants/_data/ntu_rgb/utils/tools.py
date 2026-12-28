@@ -1,3 +1,6 @@
+import sys
+sys.path.insert(1,'./')
+
 import numpy as np
 
 def read_skeleton(file_path, save_skelxyz=True, save_rgbxy=True, save_depthxy=True):
@@ -159,11 +162,19 @@ def processSkeleton(filePath,
 if __name__ == "__main__":
 
     dataDict = makeDict()
-    print(dataDict.items())
-    print(dataDict['ntu_60']['action'],
-          dataDict['ntu_60']['id'],
-          dataDict['ntu_120']['action'],
-          dataDict['ntu_120']['id'])
+    
+    # print(dataDict.items())
+    # print(dataDict['ntu_60']['action'],
+    #       dataDict['ntu_60']['id'],
+    #       dataDict['ntu_120']['action'],
+    #       dataDict['ntu_120']['id'])
+
+
+    print(dataDict['ntu_60']['action'].keys())
+    print(dataDict['ntu_60']['action'])
+
+    print(dataDict['ntu_60']['id'].keys()[2])
+    print(dataDict['ntu_60']['id'])
 
     # import matplotlib.pyplot as plt
     # import plotly.graph_objects as go

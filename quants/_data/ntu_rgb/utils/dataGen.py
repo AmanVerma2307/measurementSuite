@@ -1,9 +1,8 @@
-import os
 import pickle
 import argparse
 import numpy as np
 from sklearn.utils import shuffle
-from tools import read_skeleton, makeDict, processSkeleton
+from tools import makeDict, processSkeleton
 
 parser = argparse.ArgumentParser()
 parser.add_argument('--mode',
@@ -57,7 +56,7 @@ for actionIdx, actionVal in enumerate(actionLabels): # Iteration over actions
                             'S028C003P046R002A069.skeleton',
                             'S031C002P067R001A069.skeleton',
                             'S031C003P082R002A069.skeleton'
-                                ]):
+                            ]):
                 pass
             else:
                 if((actionVal in fileName) and (subjectVal in fileName)):
