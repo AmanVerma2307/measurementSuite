@@ -1,10 +1,12 @@
+import sys
+sys.path.insert(1,'./')
+
 import gc
 import pickle
 import torch
 from sklearn.utils import shuffle
 from sklearn.model_selection import train_test_split
 from _data.ntu_rgb.utils.tools import *
-
 
 class ntu60Dataset(torch.utils.data.Dataset):
 
@@ -14,7 +16,7 @@ class ntu60Dataset(torch.utils.data.Dataset):
 
     def __init__(self,
                  dataDir='./_data/ntu_rgb/data/',
-                 reqFiles='./_data/ntu_rgb/utils/reqFiles.txt',
+                 reqFiles='./_data/ntu_rgb/utils/reqFiles',
                  mode='train',
                  splitSize=0.2,
                  numFrames=120,
@@ -39,13 +41,15 @@ class ntu60Dataset(torch.utils.data.Dataset):
         self.idLabels = list(dataDict['ntu_60']['id'].keys())
 
         self.actionLabels = shuffle(self.actionLabels,random_state=self.randomState)
-        self.actionLabelsTrain = self.actionLabels[:(len(int(self.actionLabels)/2)+1)]
-        self.actionLabelsTest = self.actionLabels[(len(int(self.actionLabels)/2)+1):]
+        self.actionLabelsTrain = self.actionLabels[:(int(len(self.actionLabels)/2))]
+        self.actionLabelsTest = self.actionLabels[(int(len(self.actionLabels)/2)):]
 
         if(self.mode == 'train' or self.mode == 'val'):
             for actionIdx, actionVal in enumerate(self.actionLabelsTrain): # Iteration over actions 
                 for subjectIdx, subjectVal in enumerate(self.idLabels): # Iteration over subjects
 
+                    print('Processing ActionIdx: '+str(actionIdx+1)+' & SubjectIdx: '+str(subjectIdx+1))
+                    
                     for fileIdx, fileName in enumerate(reqFiles):
 
                         if(fileName in ['S005C002P010R001A049.skeleton', 
@@ -75,24 +79,26 @@ class ntu60Dataset(torch.utils.data.Dataset):
                                 self.y.append(actionIdx)
                                 self.yid.append(subjectIdx)
         
-        self.collector, self.y, self.yid = shuffle(self.collector, self.y, self.yid, random_state=randomState)
-        self.collector, self.collectorVal, self.y, self.yVal, self.yid, self.yidVal = train_test_split(self.collector,
-                                                                                                       self.y,
-                                                                                                       self.y_id,
-                                                                                                       test_size=self.splitSize,
-                                                                                                       random_state=randomState)
-        if(self.mode == 'val'):
-            self.collector = self.collectorVal
-            self.y = self.yVal
-            self.yid = self.yidVal
+            self.collector, self.y, self.yid = shuffle(self.collector, self.y, self.yid, random_state=randomState)
+            self.collector, self.collectorVal, self.y, self.yVal, self.yid, self.yidVal = train_test_split(self.collector,
+                                                                                                        self.y,
+                                                                                                        self.yid,
+                                                                                                        test_size=self.splitSize,
+                                                                                                        random_state=randomState)
+            if(self.mode == 'val'):
+                self.collector = self.collectorVal
+                self.y = self.yVal
+                self.yid = self.yidVal
 
-            del(self.collectorVal, self.yVal, self.yidVal)
-            gc.collect()
+                del(self.collectorVal, self.yVal, self.yidVal)
+                gc.collect()
 
         if(mode == 'test'):
             for actionIdx, actionVal in enumerate(self.actionLabelsTest): # Iteration over actions 
                 for subjectIdx, subjectVal in enumerate(self.idLabels): # Iteration over subjects
 
+                    print('Processing ActionIdx: '+str(actionIdx+1)+' & SubjectIdx: '+str(subjectIdx+1))
+                    
                     for fileIdx, fileName in enumerate(reqFiles):
 
                         if(fileName in ['S005C002P010R001A049.skeleton', 
@@ -122,14 +128,31 @@ class ntu60Dataset(torch.utils.data.Dataset):
                                 self.y.append(actionIdx)
                                 self.yid.append(subjectIdx)
 
-        def __len__(self):
-            return len(self.collector)
+    def __len__(self):
+        return len(self.collector)
 
-        def __getitem__(self,idx):
-            return {'data':self.collector[idx],
-                    'y':self.y[idx],
-                    'yid':self.yid[idx]}
+    def __getitem__(self,idx):
+        return {'data':self.collector[idx],
+                'actionLabel':self.y[idx],
+                'idLabel':self.yid[idx]}
 
-        def __getLabels__(self):
-            return np.array(self.y), np.array(self.yid)
+    def __getLabels__(self):
+        return np.array(self.y), np.array(self.yid)
 
+
+if __name__ == "__main__":
+    dataset = ntu60Dataset(mode='val')
+    print(dataset.__len__())
+    device = torch.device('cuda:0')
+
+    dataLoader = torch.utils.data.DataLoader(dataset,
+                                             batch_size=8,
+                                             shuffle=True,
+                                             drop_last=False)
+
+    for batch_idx, data in enumerate(dataLoader):
+        if(batch_idx < 2):
+            print(data['data'].to(device).size(),
+                  data['actionLabel'].to(device).size(),
+                  data['idLabel'].to(device).size())
+            print(data['idLabel'].detach().cpu().numpy())
