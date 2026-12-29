@@ -2,11 +2,13 @@ import torch
 import random
 import itertools
 import numpy as np
+from sklearn.utils import shuffle
 import matplotlib.pyplot as plt
 from loss.icgd import *
 from model import *
 from epochs.eval import eval
 from utils.parser import parse
+from utils.datasets.ntu60 import *
 from data import dataLoader, dataloader_nonShuffled
 from sklearn.manifold import TSNE
 
@@ -54,18 +56,33 @@ if(args.dataset in ['ntu_60', 'ntu_120']):
         cm_plot_labels = ['Jump up','Throw','Nod head','Make a phone call','Check time','Use a fan']
         colors = ["#1f77b4", "#ff7f0e", "#2ca02c", "#d62728", "#9467bd","#8c564b"]
         
+        if(args.unseenQuants == 1):
+            G=int(G/2)
+            cm_plot_labels, colors = shuffle(cm_plot_labels, colors, random_state=args.seed)
+            cm_plot_labels, colors = cm_plot_labels[G:], colors[G:]
+        
     if(args.dataset == 'ntu_120'):
         G = 4
         I = 69
         cm_plot_labels = ['Running on the spot','Arm swings','Side kick','Thumbs up']
         colors = ["#1f77b4", "#ff7f0e", "#2ca02c", "#d62728"]
 
-    y_dev = np.load('./_data/ntu_rgb/dataProcessed/y_dev_non-idf_T'+str(args.ntu_numFrames)+'_'+str(args.dataset)+'.npz')['arr_0']
-    y_dev_id = np.load('./_data/ntu_rgb/dataProcessed/y_dev_id_non-idf_T'+str(args.ntu_numFrames)+'_'+str(args.dataset)+'.npz')['arr_0']
-
-    
-train_dataLoader, test_dataLoader = dataLoader(args)
-test_dataLoader_ns = dataloader_nonShuffled(args)
+    if(args.unseenQuants == 0):
+        y_dev = np.load('./_data/ntu_rgb/dataProcessed/y_dev_non-idf_T'+str(args.ntu_numFrames)+'_'+str(args.dataset)+'.npz')['arr_0']
+        y_dev_id = np.load('./_data/ntu_rgb/dataProcessed/y_dev_id_non-idf_T'+str(args.ntu_numFrames)+'_'+str(args.dataset)+'.npz')['arr_0']
+    else:
+        testDataset = ntu60Dataset(mode='test',
+                                   numFrames=args.ntu_numFrames,
+                                   randomState=args.seed)
+        y_dev, y_dev_id = testDataset.__getLabels__()
+        test_dataLoader = torch.utils.data.DataLoader(testDataset,
+                                                      batch_size=args.batch_size,
+                                                      shuffle=False,
+                                                      drop_last=False)
+        
+if(args.unseenQuants == 0):    
+    train_dataLoader, test_dataLoader = dataLoader(args)    
+    test_dataLoader_ns = dataloader_nonShuffled(args)
 
 model = quantModel(args,
                    T=T,
@@ -87,50 +104,19 @@ g_hgr, g_id, f_theta = eval(test_dataLoader,
                             args,
                             writer=True)
 f_theta = torch.nn.functional.normalize(torch.from_numpy(f_theta),dim=-1).numpy()
-
-_, _, f_theta_ns = eval(test_dataLoader_ns,
-                        model,
-                        device,
-                        args,
-                        writer=False) # Non-shuffled 
-f_theta_ns = torch.nn.functional.normalize(torch.from_numpy(f_theta_ns),dim=-1).numpy()
-
 G_bar = np.matmul(f_theta,f_theta.T) # Gram-Matrix
-G_bar_ns = np.matmul(f_theta_ns,f_theta_ns.T) # Gram-matrix non_shuffled
+
+if(args.unseenQuants == 0):
+    _, _, f_theta_ns = eval(test_dataLoader_ns,
+                            model,
+                            device,
+                            args,
+                            writer=False) # Non-shuffled 
+    f_theta_ns = torch.nn.functional.normalize(torch.from_numpy(f_theta_ns),dim=-1).numpy()
+    G_bar_ns = np.matmul(f_theta_ns,f_theta_ns.T) # Gram-matrix non_shuffled
 
 ##### Plotting Heatmap
 plt.rcParams["figure.figsize"] = [8,12]
-def plot_heatmap(cm,filepath,classes,normalize=False,title='Avg. HGR Probabilities',cmap=plt.cm.Blues):
-    
-    """
-    This function prints and plots the confusion matrix.
-    Normalization can be applied by setting `normalize=True`.
-    """
-    plt.imshow(cm, interpolation='nearest', cmap=cmap)
-    #plt.title(title)
-    #plt.colorbar()
-    tick_marks = np.arange(len(classes))
-    plt.xticks(tick_marks, classes, rotation=45)
-    plt.yticks(tick_marks, classes)
-
-    if normalize:
-        cm = cm.astype('float') / cm.sum(axis=1)[:, np.newaxis]
-        print("Normalized confusion matrix")
-    else:
-        print('Confusion matrix, without normalization')
-
-    #print(cm)
-
-    thresh = cm.max() / 2.
-    for i, j in itertools.product(range(cm.shape[0]), range(cm.shape[1])):
-        plt.text(j, i, cm[i, j],
-            horizontalalignment="center",
-            color="white" if cm[i, j] > thresh else "black")
-
-    plt.tight_layout()
-    plt.savefig(filepath)
-    plt.close()
-
 def plot_GramMatrix(cm,filepath,cmap=plt.cm.Blues):
     """
     This function prints and plots the confusion matrix.
@@ -143,9 +129,11 @@ def plot_GramMatrix(cm,filepath,cmap=plt.cm.Blues):
 
 #### Heatmap Plotting
 filepath_gram ='./_store/graphs/gramMatrix/'+args.exp_name+'.png'
-filepath_gram_ns ='./_store/graphs/gramMatrix/'+args.exp_name+'_NonShuffled.png'
 plot_GramMatrix(cm=G_bar,filepath=filepath_gram)
-plot_GramMatrix(cm=G_bar_ns,filepath=filepath_gram_ns)
+
+if(args.unseenQuants == 0):
+    filepath_gram_ns ='./_store/graphs/gramMatrix/'+args.exp_name+'_NonShuffled.png'
+    plot_GramMatrix(cm=G_bar_ns,filepath=filepath_gram_ns)
 
 ###### tSNE
 col_mean = np.nanmean(f_theta, axis=0)

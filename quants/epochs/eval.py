@@ -25,7 +25,16 @@ def eval(dataloader,
     acc_id = 0.0
     total_samples = 0.0
 
-    for batch_idx, (x,y_hgr,y_id) in enumerate(tqdm.tqdm(dataloader,colour='green')):
+    for batch_idx, data in enumerate(tqdm.tqdm(dataloader,colour='green')):
+
+        if(args.unseenQuants == 0):
+            x = data[0]
+            y_hgr = data[1]
+            y_id = data[2]
+        if(args.unseenQuants == 1):
+            x = data['data']
+            y_hgr = data['catLabel']
+            y_id = data['idLabel']
 
         x = x.to(device)
         y_hgr = y_hgr.to(device)
