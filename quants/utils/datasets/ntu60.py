@@ -74,17 +74,17 @@ class ntu60Dataset(torch.utils.data.Dataset):
                             pass
                         else:
                             if((actionVal in fileName) and (subjectVal in fileName)):
-                                self.collector.append(torch.tensor(processSkeleton(self.dataDir+str(fileName),
+                                self.collector.append(torch.Tensor(processSkeleton(self.dataDir+str(fileName),
                                                                                    numFrames=self.numFrames)))
                                 self.y.append(actionIdx)
                                 self.yid.append(subjectIdx)
         
             self.collector, self.y, self.yid = shuffle(self.collector, self.y, self.yid, random_state=randomState)
             self.collector, self.collectorVal, self.y, self.yVal, self.yid, self.yidVal = train_test_split(self.collector,
-                                                                                                        self.y,
-                                                                                                        self.yid,
-                                                                                                        test_size=self.splitSize,
-                                                                                                        random_state=randomState)
+                                                                                                           self.y,
+                                                                                                           self.yid,
+                                                                                                           test_size=self.splitSize,
+                                                                                                           random_state=randomState)
             if(self.mode == 'val'):
                 self.collector = self.collectorVal
                 self.y = self.yVal
@@ -123,7 +123,7 @@ class ntu60Dataset(torch.utils.data.Dataset):
                             pass
                         else:
                             if((actionVal in fileName) and (subjectVal in fileName)):
-                                self.collector.append(torch.tensor(processSkeleton(self.dataDir+str(fileName),
+                                self.collector.append(torch.Tensor(processSkeleton(self.dataDir+str(fileName),
                                                                                     numFrames=self.numFrames)))
                                 self.y.append(actionIdx)
                                 self.yid.append(subjectIdx)
@@ -133,7 +133,7 @@ class ntu60Dataset(torch.utils.data.Dataset):
 
     def __getitem__(self,idx):
         return {'data':self.collector[idx],
-                'actionLabel':self.y[idx],
+                'catLabel':self.y[idx],
                 'idLabel':self.yid[idx]}
 
     def __getLabels__(self):
@@ -153,6 +153,6 @@ if __name__ == "__main__":
     for batch_idx, data in enumerate(dataLoader):
         if(batch_idx < 2):
             print(data['data'].to(device).size(),
-                  data['actionLabel'].to(device).size(),
+                  data['catLabel'].to(device).size(),
                   data['idLabel'].to(device).size())
             print(data['idLabel'].detach().cpu().numpy())

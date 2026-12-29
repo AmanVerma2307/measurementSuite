@@ -33,10 +33,10 @@ def parse():
                         type=str,
                         default='soli',
                         help="Dataset to be used for train/test: [soli,tiny,handLogin,scut]")
-    parser.add_argument('--shuffle',
-                        type=bool,
-                        default=False,
-                        help="Shuffling in the dataset")
+    parser.add_argument('--unseenQuants',
+                        type=int,
+                        default=0,
+                        help="If True, unseen category quantification is performed")
 
     #### NTU arguments
     parser.add_argument('--ntu_numFrames',

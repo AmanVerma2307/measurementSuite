@@ -7,6 +7,7 @@ from loss.icgd import *
 from utils.parser import parse
 from utils.lrScheduler import getScheduler
 from data import dataLoader
+from utils.datasets.ntu60 import *
 from utils.optimizer import getOptimizer
 
 args = parse()
@@ -46,13 +47,32 @@ if(args.dataset in ['ntu_60', 'ntu_120']):
 
     if(args.dataset == 'ntu_60'):
         G = 6
+        if(args.unseenQuants == 1):
+            G=int(G/2)
         I = 40
 
     if(args.dataset == 'ntu_120'):
         G = 4
         I = 69
 
-train_dataLoader, test_dataLoader = dataLoader(args)
+if(args.unseenQuants == 0):
+    train_dataLoader, test_dataLoader = dataLoader(args)
+if(args.unseenQuants == 1):
+    trainDataset = ntu60Dataset(mode='train',
+                                numFrames=args.ntu_numFrames,
+                                randomState=args.seed)
+    train_dataLoader = torch.utils.data.DataLoader(trainDataset,
+                                                   batch_size=args.batch_size,
+                                                   shuffle=True,
+                                                   drop_last=False)
+
+    testDataset = ntu60Dataset(mode='val',
+                               numFrames=args.ntu_numFrames,
+                               randomState=args.seed)
+    test_dataLoader = torch.utils.data.DataLoader(trainDataset,
+                                                  batch_size=args.batch_size,
+                                                  shuffle=True,
+                                                  drop_last=False)
 
 model = quantModel(args,
                    T=T,
@@ -70,7 +90,8 @@ criterion_icgd = icgdLossIterator(G,I)
 criterion_icgd.requires_grad_ = False
 
 model = model.to(device)
-wandb.watch(model,criterion_id,log="all",log_freq=1)
+if(args.trackMetrics == 1):
+    wandb.watch(model,criterion_id,log="all",log_freq=1)
 
 optimizer = getOptimizer(args, model)
 scheduler = getScheduler(optimizer,args)

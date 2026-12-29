@@ -16,85 +16,83 @@ def dataLoader(args):
     2) dataLoaderTest: The prepared testing dataLoader
     """
 
-    if(args.qauntsMode == 'seenCategories'):
-
-        if(args.dataset == 'soli'):
-            
-            X_train = np.transpose(np.load('./_data/soli/data/X_train_DGBQA-Seen_SOLI.npz')['arr_0'],(0,4,1,2,3))
-            X_dev = np.transpose(np.load('./_data/soli/data/X_dev_DGBQA-Seen_SOLI.npz')['arr_0'],(0,4,1,2,3))
-            y_train = np.load('./_data/soli/data/y_train_DGBQA-Seen_SOLI.npz')['arr_0']
-            y_dev = np.load('./_data/soli/data/y_dev_DGBQA-Seen_SOLI.npz')['arr_0']
-            y_train_id = np.load('./_data/soli/data/y_train_id_DGBQA-Seen_SOLI.npz')['arr_0']
-            y_dev_id = np.load('./_data/soli/data/y_dev_id_DGBQA-Seen_SOLI.npz')['arr_0']
-
-        if(args.dataset == 'scut'):
-
-            X_train = np.load('')['arr_0']
-            X_dev = np.load('')['arr_0']
-            y_train = np.load('')['arr_0']
-            y_dev = np.load('')['arr_0']
-            y_train_id = np.load('')['arr_0']
-            y_dev_id = np.load('')['arr_0']
-
-            X_train, y_train, y_train_id = shuffle(X_train,y_train,y_train_id,random_state=12)
-            X_dev, y_dev, y_dev_id = shuffle(X_dev, y_dev, y_dev_id,random_state=12)
-            
-        if(args.dataset == 'tiny'):
-
-            X_train = np.load('')['arr_0']
-            X_dev = np.load('')['arr_0']
-            y_train = np.load('')['arr_0']
-            y_dev = np.load('')['arr_0']
-            y_train_id = np.load('')['arr_0']
-            y_dev_id = np.load('')['arr_0']
-
-        if(args.dataset == 'handLogin'):
-
-            X_train = np.load('')['arr_0']
-            X_dev = np.load('')['arr_0']
-            y_train = np.load('')['arr_0']
-            y_dev = np.load('')['arr_0']
-            y_train_id = np.load('')['arr_0']
-            y_dev_id = np.load('')['arr_0']
-
-        if(args.dataset == 'ntu_60'):
-
-            X_train = np.load('./_data/ntu_rgb/dataProcessed/x_train_non-idf_T'+str(args.ntu_numFrames)+'_'+str(args.dataset)+'.npz')['arr_0']
-            X_dev = np.load('./_data/ntu_rgb/dataProcessed/x_dev_non-idf_T'+str(args.ntu_numFrames)+'_'+str(args.dataset)+'.npz')['arr_0']
-            y_train = np.load('./_data/ntu_rgb/dataProcessed/y_train_non-idf_T'+str(args.ntu_numFrames)+'_'+str(args.dataset)+'.npz')['arr_0']
-            y_dev = np.load('./_data/ntu_rgb/dataProcessed/y_dev_non-idf_T'+str(args.ntu_numFrames)+'_'+str(args.dataset)+'.npz')['arr_0']
-            y_train_id = np.load('./_data/ntu_rgb/dataProcessed/y_train_id_non-idf_T'+str(args.ntu_numFrames)+'_'+str(args.dataset)+'.npz')['arr_0']
-            y_dev_id = np.load('./_data/ntu_rgb/dataProcessed/y_dev_id_non-idf_T'+str(args.ntu_numFrames)+'_'+str(args.dataset)+'.npz')['arr_0']
-
-        if(args.dataset == 'ntu_120'):
-
-            X_train = np.load('./_data/ntu_rgb/dataProcessed/x_train_non-idf_T'+str(args.ntu_numFrames)+'_'+str(args.dataset)+'.npz')['arr_0']
-            X_dev = np.load('./_data/ntu_rgb/dataProcessed/x_dev_non-idf_T'+str(args.ntu_numFrames)+'_'+str(args.dataset)+'.npz')['arr_0']
-            y_train = np.load('./_data/ntu_rgb/dataProcessed/y_train_non-idf_T'+str(args.ntu_numFrames)+'_'+str(args.dataset)+'.npz')['arr_0']
-            y_dev = np.load('./_data/ntu_rgb/dataProcessed/y_dev_non-idf_T'+str(args.ntu_numFrames)+'_'+str(args.dataset)+'.npz')['arr_0']
-            y_train_id = np.load('./_data/ntu_rgb/dataProcessed/y_train_id_non-idf_T'+str(args.ntu_numFrames)+'_'+str(args.dataset)+'.npz')['arr_0']
-            y_dev_id = np.load('./_data/ntu_rgb/dataProcessed/y_dev_id_non-idf_T'+str(args.ntu_numFrames)+'_'+str(args.dataset)+'.npz')['arr_0']
-            
-
-        dataset_train = torch.utils.data.TensorDataset(torch.Tensor(X_train),
-                                                    torch.Tensor(y_train),
-                                                    torch.Tensor(y_train_id)
-                                                    )
-        dataLoader_train = torch.utils.data.DataLoader(dataset_train,
-                                                    batch_size=args.batch_size,
-                                                    shuffle=args.shuffle,
-                                                    drop_last=False)
+    if(args.dataset == 'soli'):
         
-        dataset_test = torch.utils.data.TensorDataset(torch.Tensor(X_dev),
-                                                    torch.Tensor(y_dev),
-                                                    torch.Tensor(y_dev_id)
-                                                    )
-        dataLoader_test = torch.utils.data.DataLoader(dataset_test,
-                                                    batch_size=args.batch_size,
-                                                    shuffle=args.shuffle,
-                                                    drop_last=False)
-            
-        return dataLoader_train, dataLoader_test
+        X_train = np.transpose(np.load('./_data/soli/data/X_train_DGBQA-Seen_SOLI.npz')['arr_0'],(0,4,1,2,3))
+        X_dev = np.transpose(np.load('./_data/soli/data/X_dev_DGBQA-Seen_SOLI.npz')['arr_0'],(0,4,1,2,3))
+        y_train = np.load('./_data/soli/data/y_train_DGBQA-Seen_SOLI.npz')['arr_0']
+        y_dev = np.load('./_data/soli/data/y_dev_DGBQA-Seen_SOLI.npz')['arr_0']
+        y_train_id = np.load('./_data/soli/data/y_train_id_DGBQA-Seen_SOLI.npz')['arr_0']
+        y_dev_id = np.load('./_data/soli/data/y_dev_id_DGBQA-Seen_SOLI.npz')['arr_0']
+
+    if(args.dataset == 'scut'):
+
+        X_train = np.load('')['arr_0']
+        X_dev = np.load('')['arr_0']
+        y_train = np.load('')['arr_0']
+        y_dev = np.load('')['arr_0']
+        y_train_id = np.load('')['arr_0']
+        y_dev_id = np.load('')['arr_0']
+
+        X_train, y_train, y_train_id = shuffle(X_train,y_train,y_train_id,random_state=12)
+        X_dev, y_dev, y_dev_id = shuffle(X_dev, y_dev, y_dev_id,random_state=12)
+        
+    if(args.dataset == 'tiny'):
+
+        X_train = np.load('')['arr_0']
+        X_dev = np.load('')['arr_0']
+        y_train = np.load('')['arr_0']
+        y_dev = np.load('')['arr_0']
+        y_train_id = np.load('')['arr_0']
+        y_dev_id = np.load('')['arr_0']
+
+    if(args.dataset == 'handLogin'):
+
+        X_train = np.load('')['arr_0']
+        X_dev = np.load('')['arr_0']
+        y_train = np.load('')['arr_0']
+        y_dev = np.load('')['arr_0']
+        y_train_id = np.load('')['arr_0']
+        y_dev_id = np.load('')['arr_0']
+
+    if(args.dataset == 'ntu_60'):
+
+        X_train = np.load('./_data/ntu_rgb/dataProcessed/x_train_non-idf_T'+str(args.ntu_numFrames)+'_'+str(args.dataset)+'.npz')['arr_0']
+        X_dev = np.load('./_data/ntu_rgb/dataProcessed/x_dev_non-idf_T'+str(args.ntu_numFrames)+'_'+str(args.dataset)+'.npz')['arr_0']
+        y_train = np.load('./_data/ntu_rgb/dataProcessed/y_train_non-idf_T'+str(args.ntu_numFrames)+'_'+str(args.dataset)+'.npz')['arr_0']
+        y_dev = np.load('./_data/ntu_rgb/dataProcessed/y_dev_non-idf_T'+str(args.ntu_numFrames)+'_'+str(args.dataset)+'.npz')['arr_0']
+        y_train_id = np.load('./_data/ntu_rgb/dataProcessed/y_train_id_non-idf_T'+str(args.ntu_numFrames)+'_'+str(args.dataset)+'.npz')['arr_0']
+        y_dev_id = np.load('./_data/ntu_rgb/dataProcessed/y_dev_id_non-idf_T'+str(args.ntu_numFrames)+'_'+str(args.dataset)+'.npz')['arr_0']
+
+    if(args.dataset == 'ntu_120'):
+
+        X_train = np.load('./_data/ntu_rgb/dataProcessed/x_train_non-idf_T'+str(args.ntu_numFrames)+'_'+str(args.dataset)+'.npz')['arr_0']
+        X_dev = np.load('./_data/ntu_rgb/dataProcessed/x_dev_non-idf_T'+str(args.ntu_numFrames)+'_'+str(args.dataset)+'.npz')['arr_0']
+        y_train = np.load('./_data/ntu_rgb/dataProcessed/y_train_non-idf_T'+str(args.ntu_numFrames)+'_'+str(args.dataset)+'.npz')['arr_0']
+        y_dev = np.load('./_data/ntu_rgb/dataProcessed/y_dev_non-idf_T'+str(args.ntu_numFrames)+'_'+str(args.dataset)+'.npz')['arr_0']
+        y_train_id = np.load('./_data/ntu_rgb/dataProcessed/y_train_id_non-idf_T'+str(args.ntu_numFrames)+'_'+str(args.dataset)+'.npz')['arr_0']
+        y_dev_id = np.load('./_data/ntu_rgb/dataProcessed/y_dev_id_non-idf_T'+str(args.ntu_numFrames)+'_'+str(args.dataset)+'.npz')['arr_0']
+        
+
+    dataset_train = torch.utils.data.TensorDataset(torch.Tensor(X_train),
+                                                torch.Tensor(y_train),
+                                                torch.Tensor(y_train_id)
+                                                )
+    dataLoader_train = torch.utils.data.DataLoader(dataset_train,
+                                                batch_size=args.batch_size,
+                                                shuffle=True,
+                                                drop_last=False)
+    
+    dataset_test = torch.utils.data.TensorDataset(torch.Tensor(X_dev),
+                                                torch.Tensor(y_dev),
+                                                torch.Tensor(y_dev_id)
+                                                )
+    dataLoader_test = torch.utils.data.DataLoader(dataset_test,
+                                                batch_size=args.batch_size,
+                                                shuffle=True,
+                                                drop_last=False)
+        
+    return dataLoader_train, dataLoader_test
 
 
 def dataloader_nonShuffled(args):
@@ -153,7 +151,7 @@ def dataloader_nonShuffled(args):
                                                   )
     dataLoader_test = torch.utils.data.DataLoader(dataset_test,
                                                 batch_size=args.batch_size,
-                                                shuffle=args.shuffle,
+                                                shuffle=False,
                                                 drop_last=False)
         
     return dataLoader_test

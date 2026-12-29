@@ -26,8 +26,17 @@ def train_epoch(dataloader,
 
     model.train()
     
-    for batch_idx, (x,y_hgr,y_id) in enumerate(tqdm.tqdm(dataloader,colour='blue')):
-        
+    for batch_idx, data in enumerate(tqdm.tqdm(dataloader,colour='blue')):
+
+        if(args.unseenQuants == 0):
+            x = data[0]
+            y_hgr = data[1]
+            y_id = data[2]
+        if(args.unseenQuants == 1):
+            x = data['data']
+            y_hgr = data['catLabel']
+            y_id = data['idLabel']
+
         x = x.to(device)
         y_hgr = y_hgr.type(torch.LongTensor).to(device)
         y_id = y_id.type(torch.LongTensor).to(device)
@@ -61,12 +70,12 @@ def train_epoch(dataloader,
     return loss_hgr/total_samples, loss_id/total_samples, loss_icgd/total_samples, loss/total_samples, acc_hgr/total_samples, acc_id/total_samples
 
 def val_epoch(dataloader, 
-                model, 
-                obj_hgr, 
-                obj_id,
-                obj_icgd,
-                device,
-                args):
+              model, 
+              obj_hgr, 
+              obj_id,
+              obj_icgd,
+              device,
+              args):
     
     """
     Function to test the network on a single epoch
@@ -80,8 +89,17 @@ def val_epoch(dataloader,
     acc_id = 0.0
     total_samples = 0.0
 
-    for batch_idx, (x,y_hgr,y_id) in enumerate(tqdm.tqdm(dataloader,colour='green')):
-        
+    for batch_idx, data in enumerate(tqdm.tqdm(dataloader,colour='green')):
+
+        if(args.unseenQuants == 0):
+            x = data[0]
+            y_hgr = data[1]
+            y_id = data[2]
+        if(args.unseenQuants == 1):
+            x = data['data']
+            y_hgr = data['catLabel']
+            y_id = data['idLabel']
+
         x = x.to(device)
         y_hgr = y_hgr.type(torch.LongTensor).to(device)
         y_id = y_id.type(torch.LongTensor).to(device)
@@ -199,20 +217,21 @@ def train_val(train_loader,
         print('Validation HGR Accuracy: '+str(acc_hgr_val_curr))
         print('Validation ID Accuracy: '+str(acc_id_val_curr))
 
-        wandb.log({'epoch':epoch,
-                   'loss_hgr':loss_hgr_train_curr,
-                   'loss_id':loss_id_train_curr,
-                   'loss_icgd':loss_icgd_train_curr,
-                   'loss':loss_train_curr,
-                   'acc_hgr':acc_hgr_train_curr,
-                   'acc_id':acc_id_train_curr,
-                   'val_loss_hgr':loss_hgr_val_curr,
-                   'val_loss_id':loss_id_val_curr,
-                   'val_loss_icgd':loss_icgd_val_curr,
-                   'val_loss':loss_val_curr,
-                   'val_acc_hgr':acc_hgr_val_curr,
-                   'val_acc_id':acc_id_val_curr,
-                   })
+        if(args.trackMetrics == 1):
+            wandb.log({'epoch':epoch,
+                    'loss_hgr':loss_hgr_train_curr,
+                    'loss_id':loss_id_train_curr,
+                    'loss_icgd':loss_icgd_train_curr,
+                    'loss':loss_train_curr,
+                    'acc_hgr':acc_hgr_train_curr,
+                    'acc_id':acc_id_train_curr,
+                    'val_loss_hgr':loss_hgr_val_curr,
+                    'val_loss_id':loss_id_val_curr,
+                    'val_loss_icgd':loss_icgd_val_curr,
+                    'val_loss':loss_val_curr,
+                    'val_acc_hgr':acc_hgr_val_curr,
+                    'val_acc_id':acc_id_val_curr,
+                    })
 
     ##### Storing
     train_metrics.append(loss_hgr)
