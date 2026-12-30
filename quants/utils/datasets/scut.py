@@ -1,3 +1,6 @@
+import sys
+sys.insert.path(1,'./')
+
 import os
 import gc
 import torch
