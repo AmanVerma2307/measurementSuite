@@ -44,6 +44,24 @@ def parse():
                         default=120,
                         help="Total number of frames in ntu dataset")
 
+    #### SCUT arguments
+    parser.add_argument('--scut_sample',
+                        type=int,
+                        default=0,
+                        help="If True, then frames are subsampled")
+    parser.add_argument('--scut_numFrames',
+                        type=int,
+                        default=64,
+                        help="Total number of frames in scut-dhga dataset")
+    parser.add_argument('--scut_sizeH',
+                        type=int,
+                        default=128,
+                        help="Height of the frame in scut-dhga dataset")
+    parser.add_argument('--scut_sizeW',
+                        type=int,
+                        default=128,
+                        help="Width of the frame in scut-dhga dataset")
+    
     #### Model arguments
     parser.add_argument('--model',
                         type=str,

@@ -8,6 +8,7 @@ from model import *
 from epochs.eval import eval
 from utils.parser import parse
 from utils.datasets.ntu60 import *
+from utils.datasets.scut import *
 from data import dataLoader, dataloader_nonShuffled
 from sklearn.manifold import TSNE
 
@@ -42,6 +43,32 @@ if(args.dataset == 'soli'):
 
     y_dev = np.load('./_data/soli/data/y_dev_DGBQA-Seen_SOLI.npz',allow_pickle=True)['arr_0']
     y_dev_id = np.load('./_data/soli/data/y_dev_DGBQA-Seen_SOLI.npz',allow_pickle=True)['arr_0']
+
+if(args.dataset == 'scut'):
+    T = args.scut_numFrames
+    H = args.scut_sizeH
+    W = args.scut_sizeW
+    C = 3
+    I = 143
+    G = 6
+
+    cm_plot_labels = ['Fist','Rotate to Fist','Catch and Release','Four Fingers','Bend Four Fingers','Fist Opening']
+    colors = ["#1f77b4", "#ff7f0e", "#2ca02c", "#d62728", "#9467bd","#8c564b"]
+
+    if(args.unseenQuants == 1):
+        G=int(G/2)
+        cm_plot_labels, colors = shuffle(cm_plot_labels, colors, random_state=args.seed)
+        cm_plot_labels, colors = cm_plot_labels[G:], colors[G:]
+
+        testDataset = scutDataset(mode='test',
+                                  numFrames=args.scut_numFrames,
+                                  sample=args.scut_sample,
+                                  randomState=args.seed)
+        y_dev, y_dev_id = testDataset.__getLabels__()
+        test_dataLoader = torch.utils.data.DataLoader(testDataset,
+                                                        batch_size=args.batch_size,
+                                                        shuffle=False,
+                                                        drop_last=False)
 
 if(args.dataset in ['ntu_60', 'ntu_120']):
     T = args.ntu_numFrames

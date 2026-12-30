@@ -72,7 +72,7 @@ class scutDataset(torch.utils.data.Dataset):
     """
 
     def __init__(self,
-                 dataDir='./_data/scut-dhga/color_hand/',
+                 dataDir='./_data/scut-dhga/color_hand',
                  mode='train',
                  splitSize=0.2,
                  numFrames=64,

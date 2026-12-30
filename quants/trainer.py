@@ -8,6 +8,7 @@ from utils.parser import parse
 from utils.lrScheduler import getScheduler
 from data import dataLoader
 from utils.datasets.ntu60 import *
+from utils.datasets.scut import *
 from utils.optimizer import getOptimizer
 
 args = parse()
@@ -39,6 +40,16 @@ if(args.dataset == 'soli'):
     G = 11
     I = 10
 
+if(args.dataset == 'scut'):
+    T = args.scut_numFrames
+    H = args.scut_sizeH
+    W = args.scut_sizeW
+    C = 3
+    I = 143
+    G = 6
+    if(args.unseenQuants == 1):
+        G=int(G/2)
+
 if(args.dataset in ['ntu_60', 'ntu_120']):
     T = args.ntu_numFrames
     H = None
@@ -47,8 +58,8 @@ if(args.dataset in ['ntu_60', 'ntu_120']):
 
     if(args.dataset == 'ntu_60'):
         G = 6
-        if(args.unseenQuants == 1):
-            G=int(G/2)
+    if(args.unseenQuants == 1):
+        G=int(G/2)
         I = 40
 
     if(args.dataset == 'ntu_120'):
@@ -57,19 +68,31 @@ if(args.dataset in ['ntu_60', 'ntu_120']):
 
 if(args.unseenQuants == 0):
     train_dataLoader, test_dataLoader = dataLoader(args)
+
 if(args.unseenQuants == 1):
-    trainDataset = ntu60Dataset(mode='train',
-                                numFrames=args.ntu_numFrames,
-                                randomState=args.seed)
+
+    if(args.dataset == 'ntu_60'):
+        trainDataset = ntu60Dataset(mode='train',
+                                    numFrames=args.ntu_numFrames,
+                                    randomState=args.seed)
+        testDataset = ntu60Dataset(mode='val',
+                                   numFrames=args.ntu_numFrames,
+                                   randomState=args.seed)
+    if(args.dataset == 'scut'):
+        trainDataset = scutDataset(mode='train',
+                                   numFrames=args.scut_numFrames,
+                                   sample=args.scut_sample,
+                                   randomState=args.seed)
+        testDataset = scutDataset(mode='val',
+                                  numFrames=args.scut_numFrames,
+                                  sample=args.scut_sample,
+                                  randomState=args.seed)
+
     train_dataLoader = torch.utils.data.DataLoader(trainDataset,
                                                    batch_size=args.batch_size,
                                                    shuffle=True,
                                                    drop_last=False)
-
-    testDataset = ntu60Dataset(mode='val',
-                               numFrames=args.ntu_numFrames,
-                               randomState=args.seed)
-    test_dataLoader = torch.utils.data.DataLoader(trainDataset,
+    test_dataLoader = torch.utils.data.DataLoader(testDataset,
                                                   batch_size=args.batch_size,
                                                   shuffle=True,
                                                   drop_last=False)
