@@ -318,7 +318,7 @@ def vit_huge_patch16_224(pretrained=False, **kwargs):
     model.default_cfg = _cfg()
     return model
 
-def get_videomaeModel(modelStyle="B"):
+def get_videomaeModel(modelStyle="S"):
 
     """
     Function to return MAE model
@@ -362,7 +362,7 @@ def get_videomaeModel(modelStyle="B"):
 class videomae(torch.nn.Module):
     
     def __init__(self,
-                 modelStyle="B"):
+                 modelStyle="S"):
 
         super().__init__()
         model = get_videomaeModel(modelStyle=modelStyle)
@@ -421,8 +421,8 @@ class videomae(torch.nn.Module):
     
 if __name__ == "__main__":
     device = torch.device("cuda:0")
-    a = torch.randn(size=(2,3,60,128,128)).to(device)
-    model = videomae(143).to(device)
+    a = torch.randn(size=(32,3,5,32,32)).to(device)
+    model = videomae().to(device)
     op1 = model(a)
     print(op1.size())
 

@@ -1,4 +1,5 @@
 import os
+import gc
 import torch
 import numpy as np
 import skimage.io as skio
@@ -72,7 +73,7 @@ class scutDataset(torch.utils.data.Dataset):
     """
 
     def __init__(self,
-                 dataDir='./_data/scut-dhga/color_hand',
+                 dataDir='./_data/scut-dhga',
                  mode='train',
                  splitSize=0.2,
                  numFrames=64,
@@ -181,3 +182,26 @@ class scutDataset(torch.utils.data.Dataset):
     
     def __getLabels__(self):
         return np.array(self.y_gid), np.array(self.y_id)
+
+
+if __name__ == "__main__":
+    dataset = scutDataset(mode='train',
+                          sample=1,
+                          numFrames=3)
+    print(dataset.__len__())
+    del(dataset)
+    gc.collect()
+
+    dataset = scutDataset(mode='val',
+                          sample=1,
+                          numFrames=3)
+    print(dataset.__len__())
+    del(dataset)
+    gc.collect()
+
+    dataset = scutDataset(mode='test',
+                          sample=1,
+                          numFrames=3)
+    print(dataset.__len__())
+    del(dataset)
+    gc.collect()

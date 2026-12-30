@@ -39,7 +39,7 @@ def getModel(args,
             model = fsta(T)
 
         if(args.model == 'videomae'):
-            model = videomae(modelStyle="B")
+            model = videomae(modelStyle="S")
 
     if(args.dataset in ['ntu_60', 'ntu_120']):
 

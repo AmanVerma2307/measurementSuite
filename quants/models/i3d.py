@@ -64,8 +64,8 @@ class i3d(torch.nn.Module):
 if  __name__ == "__main__":
     
     device = torch.device('cuda:0')
-    model = i3d(143).to(device)
-    input = torch.randn(size=(5,3,64,128,128)).to(device)
+    model = i3d().to(device)
+    input = torch.randn(size=(32,3,5,32,32)).to(device)
     op1 = model(input)
     print(op1.shape)
 
