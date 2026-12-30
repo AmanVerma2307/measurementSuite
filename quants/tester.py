@@ -1,9 +1,8 @@
 import torch
 import random
-import itertools
 import numpy as np
-from sklearn.utils import shuffle
 import matplotlib.pyplot as plt
+from sklearn.utils import shuffle
 from loss.icgd import *
 from model import *
 from epochs.eval import eval
