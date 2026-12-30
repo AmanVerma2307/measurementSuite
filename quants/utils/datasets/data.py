@@ -1,3 +1,6 @@
+import sys
+sys.path.insert(1,'./')
+
 import torch
 import argparse
 import numpy as np

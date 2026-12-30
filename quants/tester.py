@@ -7,9 +7,9 @@ from loss.icgd import *
 from model import *
 from epochs.eval import eval
 from utils.parser import parse
+from utils.datasets.data import *
 from utils.datasets.ntu60 import *
 from utils.datasets.scut import *
-from data import dataLoader, dataloader_nonShuffled
 from sklearn.manifold import TSNE
 
 args = parse()

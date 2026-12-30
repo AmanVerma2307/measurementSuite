@@ -6,7 +6,7 @@ from epochs.epoch import *
 from loss.icgd import *
 from utils.parser import parse
 from utils.lrScheduler import getScheduler
-from data import dataLoader
+from utils.datasets.data import *
 from utils.datasets.ntu60 import *
 from utils.datasets.scut import *
 from utils.optimizer import getOptimizer

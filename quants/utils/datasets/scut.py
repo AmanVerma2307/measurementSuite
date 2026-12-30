@@ -1,5 +1,5 @@
 import sys
-sys.insert.path(1,'./')
+sys.path.insert(1,'./')
 
 import os
 import gc
@@ -156,7 +156,7 @@ class scutDataset(torch.utils.data.Dataset):
                 print('--------------------------------------------')
                 print('Processing testing subject: '+str(subject_id))
                 
-                for gesture_id, gesture_val in enumerate(gestureTrainLabels):
+                for gesture_id, gesture_val in enumerate(gestureTestLabels):
                     for sessionID in [1,2]:
                         for instance_id in range(numInstances):
                             folderName = self.dataDir + '/2_'+str(sessionID)+'_'+str(subject_id)+'_'+str(gesture_val)+'_'+str(instance_id) # Name of the folder                       

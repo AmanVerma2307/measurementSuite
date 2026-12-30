@@ -5,7 +5,6 @@ import gc
 import torch
 import numpy as np
 from sklearn.utils import shuffle
-from sklearn.model_selection import train_test_split
 
 class tinyDataset(torch.utils.data.Dataset):
 
@@ -122,9 +121,9 @@ if __name__ == "__main__":
     print(dataset.__len__())
 
     dataLoader = torch.utils.data.DataLoader(dataset,
-                                                 batch_size=8,
-                                                 shuffle=True,
-                                                 drop_last=False)
+                                             batch_size=8,
+                                             shuffle=True,
+                                             drop_last=False)
     device = torch.device('cuda:0')
     for batch_idx, data in enumerate(dataLoader):
         if(batch_idx < 2):
