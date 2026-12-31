@@ -1,8 +1,8 @@
-from torch import nn
-import torch
-import timm
 import tqdm
 import numpy as np
+import torch
+import torchvision
+from torch import nn
 import torch.nn.functional as F
 
 
@@ -64,7 +64,8 @@ class Model_FSTANet(torch.nn.Module):
         super(Model_FSTANet, self).__init__()
         self.out_dim = out_dim  # the identity feature dim
         # load the pretrained ResNet18
-        self.model = timm.create_model('resnet18', pretrained=True)
+        self.model = torchvision.models.resnet18(pretrained=False)
+        self.model.load_state_dict(torch.load('./_store/weights/resnet18.pth', weights_only=True)) 
         # change the last fc with the shape of 512×512
         self.model.fc = nn.Linear(in_features=feature_dim, out_features=out_dim)
         # there are 64 frames in each dynamic hand gesture video
