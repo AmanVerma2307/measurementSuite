@@ -50,7 +50,7 @@ class soliDataset(torch.utils.data.Dataset):
                         yArranged.append(gid)
                         yidArranged.append(id)
 
-        gestureLabels = shuffle(np.arange(),random_state=self.randomState)
+        gestureLabels = shuffle(np.arange(self.totalGestures),random_state=self.randomState)
         gestureTrainLabels = gestureLabels[:int(self.totalGestures/2)]
         gestureTestLabels = gestureLabels[int(self.totalGestures/2):]
 
@@ -61,6 +61,7 @@ class soliDataset(torch.utils.data.Dataset):
         if(self.mode=='train'):
             for gIdx, gVal in enumerate(gestureTrainLabels):
                 for Idx in range(self.totalSubjects):
+                    print('Processing Gesture: '+str(gIdx)+' & ID: '+str(Idx))
                     instanceCntr=0 # To track the number of instances
                     for currIdx, gestureSeq in enumerate(xArranged):
                         if(yArranged[currIdx]==gVal and yidArranged[currIdx]==Idx):
@@ -74,6 +75,7 @@ class soliDataset(torch.utils.data.Dataset):
         if(self.mode=='val'):
             for gIdx, gVal in enumerate(gestureTrainLabels):
                 for Idx in range(self.totalSubjects):
+                    print('Processing Gesture: '+str(gIdx)+' & ID: '+str(Idx))
                     instanceCntr=0 # To track the number of instances
                     for currIdx, gestureSeq in enumerate(xArranged):
                         if(yArranged[currIdx]==gVal and yidArranged[currIdx]==Idx):
@@ -89,7 +91,7 @@ class soliDataset(torch.utils.data.Dataset):
         if(self.mode=='test'):
             for gIdx, gVal in enumerate(gestureTestLabels):
                 for Idx in range(self.totalSubjects):
-                    instanceCntr=0 # To track the number of instances
+                    print('Processing Gesture: '+str(gIdx)+' & ID: '+str(Idx))
                     for currIdx, gestureSeq in enumerate(xArranged):
                         if(yArranged[currIdx]==gVal and yidArranged[currIdx]==Idx):
                             self.collector.append(gestureSeq)

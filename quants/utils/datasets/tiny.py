@@ -54,6 +54,7 @@ class tinyDataset(torch.utils.data.Dataset):
         if(self.mode == 'train'):
             for gdx, gesture_name in enumerate(gestureTrainLabels):
                 for pdx, person in enumerate(people):
+                    print('Processing Gesture: '+str(gdx)+' & ID: '+str(pdx))
                     path = self.dataDir+"/"+"p"+person+"/"+gesture_name+"_"+"1s_"+"wl32_doppl.npy"
                     gestureSeq = np.load(path)
                     for numInstance, instance in enumerate(gestureSeq):
@@ -67,6 +68,7 @@ class tinyDataset(torch.utils.data.Dataset):
         if(self.mode == 'val'):
             for gdx, gesture_name in enumerate(gestureTrainLabels):
                 for pdx, person in enumerate(people):
+                    print('Processing Gesture: '+str(gdx)+' & ID: '+str(pdx))
                     path = self.dataDir+"/"+"p"+person+"/"+gesture_name+"_"+"1s_"+"wl32_doppl.npy"
                     gestureSeq = np.load(path)
                     for numInstance, instance in enumerate(gestureSeq):
@@ -80,6 +82,7 @@ class tinyDataset(torch.utils.data.Dataset):
         if(self.mode == 'test'):
             for gdx, gesture_name in enumerate(gestureTestLabels):
                 for pdx, person in enumerate(people):
+                    print('Processing Gesture: '+str(gdx)+' & ID: '+str(pdx))
                     path = self.dataDir+"/"+"p"+person+"/"+gesture_name+"_"+"1s_"+"wl32_doppl.npy"
                     gestureSeq = np.load(path)
                     for numInstance, instance in enumerate(gestureSeq):

@@ -10,6 +10,8 @@ from utils.parser import parse
 from utils.datasets.data import *
 from utils.datasets.ntu60 import *
 from utils.datasets.scut import *
+from utils.datasets.tiny import *
+from utils.datasets.soli import *
 from sklearn.manifold import TSNE
 
 args = parse()
@@ -44,6 +46,45 @@ if(args.dataset == 'soli'):
     y_dev = np.load('./_data/soli/data/y_dev_DGBQA-Seen_SOLI.npz',allow_pickle=True)['arr_0']
     y_dev_id = np.load('./_data/soli/data/y_dev_DGBQA-Seen_SOLI.npz',allow_pickle=True)['arr_0']
 
+    if(args.unseenQuants == 1):
+        G=int(G/2)+1
+        cm_plot_labels, colors = shuffle(cm_plot_labels, colors, random_state=args.seed)
+        cm_plot_labels, colors = cm_plot_labels[G:], colors[G:]
+
+        testDataset = soliDataset(mode='test',
+                                  randomState=args.seed)
+        y_dev, y_dev_id = testDataset.__getLabels__()
+        test_dataLoader = torch.utils.data.DataLoader(testDataset,
+                                                      batch_size=args.batch_size,
+                                                      shuffle=False,
+                                                      drop_last=False)
+
+if(args.dataset == 'tiny'):
+    T=5
+    H=32
+    W=492
+    C=2
+    I=26
+    G=11
+    if(args.unseeQuants == 1):
+        G=(int(G/2)+1)
+
+    cm_plot_labels = ['Pinch index','Palm tilt','Finger Slider','Pinch pinky','Slow Swipe','Fast Swipe','Push','Pull','Finger rub','Circle','Palm hold']
+    colors = ["#1f77b4", "#ff7f0e", "#2ca02c", "#d62728", "#9467bd", "#8c564b", "#e377c2", "#7f7f7f", "#bcbd22", "#17becf","yellow"]
+
+    if(args.unseeQuants == 1):
+        G=int(G/2)+1
+        cm_plot_labels, colors = shuffle(cm_plot_labels, colors, random_state=args.seed)
+        cm_plot_labels, colors = cm_plot_labels[G:], colors[G:]
+
+        testDataset = tinyDataset(mode='test',
+                                  randomState=args.seed)
+        y_dev, y_dev_id = testDataset.__getLabels__()
+        test_dataLoader = torch.utils.data.DataLoader(testDataset,
+                                                      batch_size=args.batch_size,
+                                                      shuffle=False,
+                                                      drop_last=False)
+
 if(args.dataset == 'scut'):
     T = args.scut_numFrames
     H = args.scut_sizeH
@@ -66,9 +107,9 @@ if(args.dataset == 'scut'):
                                   randomState=args.seed)
         y_dev, y_dev_id = testDataset.__getLabels__()
         test_dataLoader = torch.utils.data.DataLoader(testDataset,
-                                                        batch_size=args.batch_size,
-                                                        shuffle=False,
-                                                        drop_last=False)
+                                                      batch_size=args.batch_size,
+                                                      shuffle=False,
+                                                      drop_last=False)
 
 if(args.dataset in ['ntu_60', 'ntu_120']):
     T = args.ntu_numFrames

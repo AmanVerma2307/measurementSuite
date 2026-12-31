@@ -9,6 +9,8 @@ from utils.lrScheduler import getScheduler
 from utils.datasets.data import *
 from utils.datasets.ntu60 import *
 from utils.datasets.scut import *
+from utils.datasets.tiny import *
+from utils.datasets.soli import *
 from utils.optimizer import getOptimizer
 
 args = parse()
@@ -39,6 +41,18 @@ if(args.dataset == 'soli'):
     rate = 0.1
     G = 11
     I = 10
+    if(args.unseenQuants == 1):
+        G=(int(G/2)+1)
+
+if(args.dataset == 'tiny'):
+    T=5
+    H=32
+    W=492
+    C=2
+    I=26
+    G=11
+    if(args.unseeQuants == 1):
+        G=(int(G/2)+1)
 
 if(args.dataset == 'scut'):
     T = args.scut_numFrames
@@ -87,7 +101,18 @@ if(args.unseenQuants == 1):
                                   numFrames=args.scut_numFrames,
                                   sample=args.scut_sample,
                                   randomState=args.seed)
+    if(args.dataset == 'tiny'):
+        trainDataset = tinyDataset(mode='train',
+                                   randomState=args.seed)
+        testDataset = tinyDataset(mode='val',
+                                  randomState=args.seed)
 
+    if(args.dataset == 'soli'):
+        trainDataset = soliDataset(mode='train',
+                                   randomState=args.seed)
+        testDataset = soliDataset(mode='val',
+                                  randomState=args.seed)
+        
     train_dataLoader = torch.utils.data.DataLoader(trainDataset,
                                                    batch_size=args.batch_size,
                                                    shuffle=True,
