@@ -51,8 +51,8 @@ class soliDataset(torch.utils.data.Dataset):
                         yidArranged.append(id)
 
         gestureLabels = shuffle(np.arange(self.totalGestures),random_state=self.randomState)
-        gestureTrainLabels = gestureLabels[:int(self.totalGestures/2)]
-        gestureTestLabels = gestureLabels[int(self.totalGestures/2):]
+        gestureTrainLabels = gestureLabels[:int(self.totalGestures/2)+1]
+        gestureTestLabels = gestureLabels[int(self.totalGestures/2)+1:]
 
         self.collector = []
         self.y = []
