@@ -91,14 +91,7 @@ class quantModel(torch.nn.Module):
                                      C=3)
         else:
             self.normConv = torch.nn.Conv3d(in_channels=C,out_channels=3,kernel_size=(3,3,3))
-            if(self.args.motionModel == 1):
-                self.backbone = getModel(self.args,
-                                         T=(T-1),
-                                         H=H,
-                                         W=W,
-                                         C=3)
-            else:
-                self.backbone = getModel(self.args,
+            self.backbone = getModel(self.args,
                                      T=T,
                                      H=H,
                                      W=W,

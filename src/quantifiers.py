@@ -441,7 +441,7 @@ def getScores(embPath,
 
 
 if __name__ == "__main__":
-    x = np.load('./Embeddings/MS_MF_1-1pt5_Tiny.npz',allow_pickle=True)['arr_0']
+    x = np.load('./Embeddings/MS_MF_1-1pt5_TINY.npz',allow_pickle=True)['arr_0']
     y_dev = np.load('./Embeddings/y_dev_DeltaDistance_SOLI.npz')['arr_0']
     y_dev_id = np.load('./Embeddings/y_dev_id_DeltaDistance_SOLI.npz')['arr_0']
 
@@ -452,5 +452,5 @@ if __name__ == "__main__":
                         G_total=11,
                         I_total=10,
                         normalize=1,
-                        average=1)
+                        average=0)
     print(scores)

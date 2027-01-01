@@ -45,13 +45,13 @@ if(args.dataset == 'soli'):
         G=(int(G/2)+1)
 
 if(args.dataset == 'tiny'):
-    T=5
-    H=32
-    W=492
-    C=2
-    I=26
-    G=11
-    if(args.unseeQuants == 1):
+    T = 5
+    H = 32
+    W = 492
+    C = 2
+    I = 26
+    G = 11
+    if(args.unseenQuants == 1):
         G=(int(G/2)+1)
 
 if(args.dataset == 'scut'):

@@ -59,6 +59,14 @@ if(args.dataset == 'soli'):
                                                       shuffle=False,
                                                       drop_last=False)
 
+        valDataset = soliDataset(mode='val',
+                                 randomState=args.seed)
+        y_devVal, y_dev_idVal = valDataset.__getLabels__()
+        val_dataLoader = torch.utils.data.DataLoader(valDataset,
+                                                     batch_size=args.batch_size,
+                                                     shuffle=False,
+                                                     drop_last=False)
+
 if(args.dataset == 'tiny'):
     T=5
     H=32
@@ -66,13 +74,11 @@ if(args.dataset == 'tiny'):
     C=2
     I=26
     G=11
-    if(args.unseeQuants == 1):
-        G=(int(G/2)+1)
-
+    
     cm_plot_labels = ['Pinch index','Palm tilt','Finger Slider','Pinch pinky','Slow Swipe','Fast Swipe','Push','Pull','Finger rub','Circle','Palm hold']
     colors = ["#1f77b4", "#ff7f0e", "#2ca02c", "#d62728", "#9467bd", "#8c564b", "#e377c2", "#7f7f7f", "#bcbd22", "#17becf","yellow"]
 
-    if(args.unseeQuants == 1):
+    if(args.unseenQuants == 1):
         G=int(G/2)+1
         cm_plot_labels, colors = shuffle(cm_plot_labels, colors, random_state=args.seed)
         cm_plot_labels, colors = cm_plot_labels[G:], colors[G:]
@@ -84,6 +90,14 @@ if(args.dataset == 'tiny'):
                                                       batch_size=args.batch_size,
                                                       shuffle=False,
                                                       drop_last=False)
+
+        valDataset = soliDataset(mode='val',
+                                 randomState=args.seed)
+        y_devVal, y_dev_idVal = valDataset.__getLabels__()
+        val_dataLoader = torch.utils.data.DataLoader(valDataset,
+                                                    batch_size=args.batch_size,
+                                                    shuffle=False,
+                                                    drop_last=False)
 
 if(args.dataset == 'scut'):
     T = args.scut_numFrames
@@ -110,6 +124,16 @@ if(args.dataset == 'scut'):
                                                       batch_size=args.batch_size,
                                                       shuffle=False,
                                                       drop_last=False)
+
+        valDataset = scutDataset(mode='val',
+                                 numFrames=args.scut_numFrames,
+                                 sample=args.scut_sample,
+                                 randomState=args.seed)
+        y_devVal, y_dev_idVal = testDataset.__getLabels__()
+        val_dataLoader = torch.utils.data.DataLoader(valDataset,
+                                                     batch_size=args.batch_size,
+                                                     shuffle=False,
+                                                     drop_last=False)
 
 if(args.dataset in ['ntu_60', 'ntu_120']):
     T = args.ntu_numFrames
@@ -146,6 +170,15 @@ if(args.dataset in ['ntu_60', 'ntu_120']):
                                                       batch_size=args.batch_size,
                                                       shuffle=False,
                                                       drop_last=False)
+
+        valDataset = ntu60Dataset(mode='val',
+                                  numFrames=args.ntu_numFrames,
+                                  randomState=args.seed)
+        y_devVal, y_dev_idVal = valDataset.__getLabels__()
+        val_dataLoader = torch.utils.data.DataLoader(testDataset,
+                                                     batch_size=args.batch_size,
+                                                     shuffle=False,
+                                                     drop_last=False)
         
 if(args.unseenQuants == 0):    
     train_dataLoader, test_dataLoader = dataLoader(args)    
@@ -181,6 +214,13 @@ if(args.unseenQuants == 0):
                             writer=False) # Non-shuffled 
     f_theta_ns = torch.nn.functional.normalize(torch.from_numpy(f_theta_ns),dim=-1).numpy()
     G_bar_ns = np.matmul(f_theta_ns,f_theta_ns.T) # Gram-matrix non_shuffled
+if(args.unseenQuants == 1):
+    _, _, f_theta_val = eval(val_dataLoader,
+                             model,
+                             device,
+                             args,
+                             write=False)
+    f_theta_val = torch.nn.functional.normalize(torch.from_numpy(f_theta_val),dim=-1).numpy()
 
 ##### Plotting Heatmap
 plt.rcParams["figure.figsize"] = [8,12]
@@ -207,6 +247,11 @@ col_mean = np.nanmean(f_theta, axis=0)
 inds = np.where(np.isnan(f_theta))
 f_theta[inds] = np.take(col_mean, inds[1])
 np.savez_compressed('./_store/embeddings/'+args.exp_name+'.npz',f_theta)
+if(args.unseenQuants == 1):
+    col_mean = np.nanmean(f_theta_val, axis=0)
+    inds = np.where(np.isnan(f_theta_val))
+    f_theta_val[inds] = np.take(col_mean, inds[1]) 
+    np.savez_compressed('./_store/embeddings/'+args.exp_name+'_val.npz',f_theta_val)
 
 tsne_X_dev = TSNE(n_components=2,
                   perplexity=30,
