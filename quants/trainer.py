@@ -2,16 +2,16 @@ import random
 import torch
 import numpy as np
 from model import *
-from epochs.epoch import *
 from loss.icgd import *
+from epochs.epoch import *
 from utils.parser import parse
-from utils.lrScheduler import getScheduler
 from utils.datasets.data import *
 from utils.datasets.ntu60 import *
 from utils.datasets.scut import *
 from utils.datasets.tiny import *
 from utils.datasets.soli import *
 from utils.optimizer import getOptimizer
+from utils.lrScheduler import getScheduler
 
 args = parse()
 

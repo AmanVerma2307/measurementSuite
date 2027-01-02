@@ -3,6 +3,7 @@ import random
 import numpy as np
 import matplotlib.pyplot as plt
 from sklearn.utils import shuffle
+from sklearn.manifold import TSNE
 from loss.icgd import *
 from model import *
 from epochs.eval import eval
@@ -12,7 +13,7 @@ from utils.datasets.ntu60 import *
 from utils.datasets.scut import *
 from utils.datasets.tiny import *
 from utils.datasets.soli import *
-from sklearn.manifold import TSNE
+
 
 args = parse()
 
@@ -91,7 +92,7 @@ if(args.dataset == 'tiny'):
                                                       shuffle=False,
                                                       drop_last=False)
 
-        valDataset = soliDataset(mode='val',
+        valDataset = tinyDataset(mode='val',
                                  randomState=args.seed)
         y_devVal, y_dev_idVal = valDataset.__getLabels__()
         val_dataLoader = torch.utils.data.DataLoader(valDataset,
@@ -175,7 +176,7 @@ if(args.dataset in ['ntu_60', 'ntu_120']):
                                   numFrames=args.ntu_numFrames,
                                   randomState=args.seed)
         y_devVal, y_dev_idVal = valDataset.__getLabels__()
-        val_dataLoader = torch.utils.data.DataLoader(testDataset,
+        val_dataLoader = torch.utils.data.DataLoader(valDataset,
                                                      batch_size=args.batch_size,
                                                      shuffle=False,
                                                      drop_last=False)
@@ -219,7 +220,7 @@ if(args.unseenQuants == 1):
                              model,
                              device,
                              args,
-                             write=False)
+                             writer=False)
     f_theta_val = torch.nn.functional.normalize(torch.from_numpy(f_theta_val),dim=-1).numpy()
 
 ##### Plotting Heatmap
@@ -264,3 +265,17 @@ for idx,color_index in zip(list(np.arange(G)),colors):
     plt.scatter(tsne_X_dev[y_dev == idx, 0],tsne_X_dev[y_dev == idx, 1],s=55,color=color_index,edgecolors='k',marker='h')
 plt.legend(cm_plot_labels,loc='best',prop={'size': 12})
 plt.savefig('./_store/graphs/tsne/'+args.exp_name+'.png')
+
+
+if(args.unseenQuants == 1):
+    if(args.seed==42):
+        version='v1'
+    if(args.seed==4200):
+        version='v2'
+    if(args.seed==42000):
+        version='v3'
+
+    np.savez_compressed('./_store/embeddings/unseenQuants/y_test_'+args.dataset+'_'+str(version)+'.npz',y_dev)
+    np.savez_compressed('./_store/embeddings/unseenQuants/y_test_id_'+args.dataset+'_'+str(version)+'.npz',y_dev_id)
+    np.savez_compressed('./_store/embeddings/unseenQuants/y_val_'+args.dataset+'_'+str(version)+'.npz',y_devVal)
+    np.savez_compressed('./_store/embeddings/unseenQuants/y_val_id_'+args.dataset+'_'+str(version)+'.npz',y_dev_idVal)
