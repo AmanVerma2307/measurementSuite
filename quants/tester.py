@@ -4,8 +4,8 @@ import numpy as np
 import matplotlib.pyplot as plt
 from sklearn.utils import shuffle
 from sklearn.manifold import TSNE
-from loss.icgd import *
 from model import *
+from loss.icgd import *
 from epochs.eval import eval
 from utils.parser import parse
 from utils.datasets.data import *
@@ -69,18 +69,19 @@ if(args.dataset == 'soli'):
                                                      drop_last=False)
 
 if(args.dataset == 'tiny'):
-    T=5
-    H=32
-    W=492
-    C=2
-    I=26
-    G=11
+    T = 5
+    H = 32
+    W = 492
+    C = 2
+    I = 26
+    G = 11
+    if(args.unseenQuants == 1):
+        G=(int(G/2)+1)
     
     cm_plot_labels = ['Pinch index','Palm tilt','Finger Slider','Pinch pinky','Slow Swipe','Fast Swipe','Push','Pull','Finger rub','Circle','Palm hold']
     colors = ["#1f77b4", "#ff7f0e", "#2ca02c", "#d62728", "#9467bd", "#8c564b", "#e377c2", "#7f7f7f", "#bcbd22", "#17becf","yellow"]
 
     if(args.unseenQuants == 1):
-        G=int(G/2)+1
         cm_plot_labels, colors = shuffle(cm_plot_labels, colors, random_state=args.seed)
         cm_plot_labels, colors = cm_plot_labels[G:], colors[G:]
 

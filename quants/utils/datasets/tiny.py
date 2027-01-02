@@ -3,6 +3,7 @@ sys.path.insert(1,'./')
 
 import gc
 import torch
+import einops
 import numpy as np
 from sklearn.utils import shuffle
 
@@ -59,7 +60,7 @@ class tinyDataset(torch.utils.data.Dataset):
                     gestureSeq = np.load(path)
                     for numInstance, instance in enumerate(gestureSeq):
                         if((numInstance+1) < (1-self.splitSize)*total_instances):
-                            self.collector.append(instance)
+                            self.collector.append(einops.rearrange(instance,'t h w c -> c t h w'))
                             self.y.append(gdx)
                             self.yid.append(pdx)
                         else:
@@ -75,7 +76,7 @@ class tinyDataset(torch.utils.data.Dataset):
                         if((numInstance+1) < (1-self.splitSize)*total_instances):
                             pass
                         else:
-                            self.collector.append(instance)
+                            self.collector.append(einops.rearrange(instance,'t h w c -> c t h w'))
                             self.y.append(gdx)
                             self.yid.append(pdx)
 
@@ -86,7 +87,7 @@ class tinyDataset(torch.utils.data.Dataset):
                     path = self.dataDir+"/"+"p"+person+"/"+gesture_name+"_"+"1s_"+"wl32_doppl.npy"
                     gestureSeq = np.load(path)
                     for numInstance, instance in enumerate(gestureSeq):
-                        self.collector.append(instance)
+                        self.collector.append(einops.rearrange(instance,'t h w c -> c t h w'))
                         self.y.append(gdx)
                         self.yid.append(pdx)
 
